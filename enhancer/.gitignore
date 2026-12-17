@@ -1,0 +1,11 @@
+jobs/
+bin/
+__pycache__/
+*.pyc
+.env
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.wav
+*.mp3

@@ -1,0 +1,2 @@
+-r requirements-auto.txt
+gradio>=5,<5.50
