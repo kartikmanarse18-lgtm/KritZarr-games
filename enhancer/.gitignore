@@ -9,3 +9,4 @@ __pycache__/
 *.mov
 *.wav
 *.mp3
+.venv/

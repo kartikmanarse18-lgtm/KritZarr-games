@@ -1,0 +1,9 @@
+# For PCs with an NVIDIA graphics card. Demucs then runs on the GPU, usually 5-10x faster than CPU.
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+torchaudio==2.5.1
+numpy<2
+demucs==4.0.1
+soundfile
+imageio-ffmpeg
+gradio>=5,<5.50

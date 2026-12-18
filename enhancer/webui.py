@@ -12,14 +12,21 @@ from app import FF, run
 
 HERE = Path(__file__).resolve().parent
 JOBS = HERE / "jobs"
+MODES = {"Best quality (Demucs + DeepFilterNet)": "best",
+         "Fast (DeepFilterNet only, much quicker)": "fast"}
 
 
-def pipeline(job, music, noise):
+def hardware():
+    import auto
+    return f"Processing device for Demucs: **{auto.detect_device().upper()}**, CPU cores: **{os.cpu_count()}**"
+
+
+def pipeline(job, music, noise, mode):
     """Run auto.py on job, yielding its log lines."""
     code = ("import sys, auto; auto.MUSIC=float(sys.argv[2]); "
-            "auto.NR_DB=int(sys.argv[3]); auto.main(sys.argv[1])")
+            "auto.NR_DB=int(sys.argv[3]); auto.MODE=sys.argv[4]; auto.main(sys.argv[1])")
     proc = subprocess.Popen(
-        [sys.executable, "-u", "-c", code, str(job), str(music), str(int(noise))],
+        [sys.executable, "-u", "-c", code, str(job), str(music), str(int(noise)), mode],
         cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace",
         env={**os.environ, "PYTHONIOENCODING": "utf-8"})
@@ -38,7 +45,7 @@ def source_of(upload, path):
     return Path(chosen).resolve()
 
 
-def preview(upload, path, minute, music, noise):
+def preview(upload, path, minute, music, noise, mode):
     src = source_of(upload, path)
     d = JOBS / "preview"
     shutil.rmtree(d, ignore_errors=True)
@@ -49,7 +56,7 @@ def preview(upload, path, minute, music, noise):
         run([FF, "-y", "-ss", str(minute * 60), "-i", str(src), "-t", "60",
              "-map", "0:a:0", "-vn", "-c:a", "pcm_s16le", str(clip)])
         run([FF, "-y", "-i", str(clip), str(before)])
-        for log in pipeline(clip, music, noise):
+        for log in pipeline(clip, music, noise, MODES[mode]):
             yield str(before), None, log
         run([FF, "-y", "-i", str(d / "clip_enhanced.mkv"), str(after)])
     except RuntimeError as e:
@@ -58,10 +65,10 @@ def preview(upload, path, minute, music, noise):
     yield str(before), str(after), "Preview ready. Compare the two."
 
 
-def full(upload, path, music, noise):
+def full(upload, path, music, noise, mode):
     src = source_of(upload, path)
     # settings are part of the name, so a resumed job never mixes two settings
-    d = JOBS / f"{src.stem}_{src.stat().st_size}_m{music}_n{int(noise)}"
+    d = JOBS / f"{src.stem}_{src.stat().st_size}_m{music}_n{int(noise)}_{MODES[mode]}"
     d.mkdir(parents=True, exist_ok=True)
     job = d / src.name
     result = d / f"{src.stem}_enhanced.mkv"
@@ -72,7 +79,7 @@ def full(upload, path, music, noise):
         yield "Copying the video into the jobs folder..."
         shutil.copy2(src, job)
     try:
-        for log in pipeline(job, music, noise):
+        for log in pipeline(job, music, noise, MODES[mode]):
             yield log
     except RuntimeError as e:
         yield f"Error:\n{e}"
@@ -83,6 +90,8 @@ def full(upload, path, music, noise):
 
 with gr.Blocks(title="Dialogue Enhancer") as ui:
     gr.Markdown("# Dialogue Enhancer\nRuns on your PC. Nothing is uploaded to the internet.")
+    gr.Markdown(hardware())
+    mode = gr.Radio(list(MODES), value=list(MODES)[0], label="Mode")
     path = gr.Textbox(label="Paste the video's file path (best for big movies)")
     upload = gr.File(label="...or drop a smaller video here", type="filepath")
     with gr.Row():
@@ -96,9 +105,9 @@ with gr.Blocks(title="Dialogue Enhancer") as ui:
         before = gr.Audio(label="Before", type="filepath")
         after = gr.Audio(label="After", type="filepath")
     status = gr.Textbox(label="Progress", lines=10)
-    b1.click(preview, [upload, path, minute, music, noise], [before, after, status],
+    b1.click(preview, [upload, path, minute, music, noise, mode], [before, after, status],
              concurrency_id="job", concurrency_limit=1)
-    b2.click(full, [upload, path, music, noise], status,
+    b2.click(full, [upload, path, music, noise, mode], status,
              concurrency_id="job", concurrency_limit=1)
 
 if __name__ == "__main__":

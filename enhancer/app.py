@@ -37,7 +37,8 @@ def model_path(log):
         "Darwin": "aarch64-apple-darwin" if arm else "x86_64-apple-darwin",
         "Linux": "aarch64-unknown-linux-gnu" if arm else "x86_64-unknown-linux-musl",
     }[system]
-    folder = Path(__file__).resolve().parent / "bin"
+    base = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    folder = base / "bin"
     dest = folder / ("deep-filter.exe" if system == "Windows" else "deep-filter")
     if not dest.exists():
         log(0, "Downloading DeepFilterNet (one time)")
