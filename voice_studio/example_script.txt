@@ -1,0 +1,10 @@
+# Cast: preset keeps one voice; design creates a voice from your description
+@Narrator = preset: Ryan | Deep, slow storyteller
+@Maya = design: A young woman with a soft, clear English voice
+
+Narrator [quiet and tense]: It was a little after two when I heard the first knock.
+[pause 1.2]
+Maya [frightened whisper, shaky breath]: Did you hear that?
+Narrator [calm, trying to reassure her]: It's only the pipes.
+[pause 1.5]
+Maya [panicked, fast, voice rising]: Then why is it coming from inside the wardrobe?

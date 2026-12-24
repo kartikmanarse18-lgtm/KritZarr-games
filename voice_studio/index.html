@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice script desk</title>
+<style>
+:root{--bg:#e9edf0;--ink:#17252f;--paper:#fff;--cue:#7a2e4d;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141c22;--ink:#e4ebef;--paper:#1d2830;--cue:#e59ab8}}
+body{margin:0 auto;max-width:42rem;padding:1.5rem 1rem;background:var(--bg);color:var(--ink);font:1rem/1.6 Georgia,serif}
+textarea,input,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:.5rem;box-sizing:border-box}
+textarea,input{width:100%;margin-bottom:.6rem}
+textarea{min-height:20rem;border-left:4px solid var(--cue)}
+button{cursor:pointer;margin:0 .4rem .4rem 0}
+</style>
+<h1>Voice script desk</h1>
+<p>Write your cast and lines, or add one below. Then download the script and upload it in the Colab notebook to make the audio.</p>
+<textarea id="s" aria-label="Script">@Narrator = preset: Ryan | Deep, slow storyteller
+</textarea>
+<input id="who" placeholder="Character, e.g. Narrator" aria-label="Character">
+<input id="feel" placeholder="Expression, e.g. frightened whisper" aria-label="Expression">
+<input id="say" placeholder="What they say" aria-label="Line">
+<button id="add">Add line</button><button id="pause">Add pause</button><button id="save">Download script</button>
+<script>
+const $=id=>document.getElementById(id), s=$('s');
+try{s.value=localStorage.getItem('script')||s.value}catch(e){}
+const keep=()=>{try{localStorage.setItem('script',s.value)}catch(e){}};
+const add=t=>{s.value=s.value.trimEnd()+'\n'+t;keep()};
+s.oninput=keep;
+$('add').onclick=()=>{const w=$('who').value.trim(),f=$('feel').value.trim(),t=$('say').value.trim();
+if(!w||!t)return;add(w+(f?' ['+f+']':'')+': '+t);$('say').value=''};
+$('pause').onclick=()=>add('[pause 1]');
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s.value],{type:'text/plain'}));a.download='script.txt';a.click()};
+</script>
+</html>
